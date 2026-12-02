@@ -12,7 +12,7 @@ A SuuntoPlus feature app for cycling that displays live climbing metrics, an ani
 - Running average gradient from valid moving samples.
 - Eight climb categories from Descent through HC+.
 - An animated 8-segment corona gauge with a needle pointing at the current climb category.
-- Live heart rate reading on the climb screen, with the heart icon coloured by the user's heart rate zone.
+- Live heart rate reading on the climb screen, with the heart icon coloured by the user's heart rate zone. The heart icon and reading are shown only while a heart rate is available, and hidden otherwise.
 - Two watch screens that can be switched with the watch buttons.
 - Workout summary outputs for VAM, average gradient, and maximum gradient.
 
@@ -30,7 +30,7 @@ The templates also read these platform resources directly:
 
 - `Fusion/Altitude/AscentTime` for climb duration.
 - `Navigation/Routes/NavigatedRoute/RemainAscent` for remaining route ascent.
-- `Activity/Move/-1/Heartrate/Current` for the live heart rate reading and the heart icon colour on the climb screen.
+- `Activity/Move/-1/Heartrate/Current` for the live heart rate reading, the heart icon colour, and whether the heart icon and reading are shown on the climb screen.
 - `Activity/Zones/Heartrate/Zone1/Limit`..`Zone5/Limit` for the heart icon colour.
 
 ## Calculations
@@ -88,11 +88,13 @@ On the climb screen, the current category also drives an animated corona gauge: 
 
 ## Heart rate zones
 
-The climb screen (`t.html` / `t_p.html`) colours the heart icon by heart rate zone:
+The heart icon and the heart rate reading start hidden and are shown only while `Activity/Move/-1/Heartrate/Current` delivers a valid heart rate (above 0). If it stops, for example because the HR belt disconnects, both are hidden again. No resource reports whether an HR sensor is connected, so this goes by the heart rate itself: wrist HR also counts, so the heart shows when the watch measures heart rate from the wrist.
+
+While it is shown, the climb screen (`t.html` / `t_p.html`) colours the heart icon by heart rate zone:
 
 | Zone | Meaning | Icon colour |
 | --- | --- | --- |
-| none | No heart rate yet, zone limits not available, or below a Zone 1 limit (when one is set) | White |
+| none | Zone limits not available, or below a Zone 1 limit (when one is set) | White |
 | 1 | Zone 1 | Cyan `#36E4FF` |
 | 2 | Zone 2 | Green `#6EE76D` |
 | 3 | Zone 3 | Yellow `#FFDD33` |
@@ -117,7 +119,7 @@ Displays:
 
 - Current gradient, formatted as a percentage.
 - Current rolling VAM.
-- Live heart rate.
+- Live heart rate, when a heart rate is available (hidden otherwise).
 - Maximum gradient.
 - Total ascent.
 - Current category label with its category color, plus the animated corona gauge and needle described above.

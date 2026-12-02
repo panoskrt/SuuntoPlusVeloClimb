@@ -110,7 +110,20 @@ onLoad="
       return v < 10 ? v * 60 : v;
     };
 
+    // No resource reports whether an HR sensor is connected, so the heart icon
+    // and reading are shown only while a valid heart rate is being delivered,
+    // and hidden otherwise (no sensor, or the sensor dropped out).
+    var hrShown = false;
+
     var hrUpdateIcon = function() {
+      var show = hrBpm > 0;
+      if (show !== hrShown) {
+        hrShown = show;
+        var vis = show ? 'visible' : 'hidden';
+        setStyle('#hr-icon', 'visibility', vis);
+        setStyle('#hr-value', 'visibility', vis);
+        setStyle('#hr-value *', 'visibility', vis);
+      }
       var zone = 0;
       var limits = hrLimits;
       // Zone 1 normally has no lower limit (it starts at 0), so only Zone 2-5 are required.
@@ -194,8 +207,8 @@ onLoad="
         </div>   
     </:else>
 
-    <div id="hr-icon" class="f-ico" style="top:calc(45% - 50%e);left:calc(50% - 50%e);text-align:center;">&#xF101;</div>
-    <div class="f-l f-num" style="top:calc(53% - 50%e);left:calc(50% - 50%e);text-align:center;">
+    <div id="hr-icon" class="f-ico" style="visibility:hidden;top:calc(45% - 50%e);left:calc(50% - 50%e);text-align:center;">&#xF101;</div>
+    <div id="hr-value" class="f-l f-num" style="visibility:hidden;top:calc(53% - 50%e);left:calc(50% - 50%e);text-align:center;">
       <eval input="/Activity/Move/-1/Heartrate/Current" outputFormat="HeartRate_Fourdigits" default="--"/>
     </div>
 

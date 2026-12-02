@@ -2,6 +2,10 @@
 
 VeloClimb changes
 
+## 2026-12-02
+
+- The heart icon and heart rate reading on the climb screen are now hidden when no heart rate is available, instead of always showing a white heart and `--`. They appear once a heart rate comes in (HR belt or wrist HR) and hide again if it stops.
+
 ## 2026-11-24
 
 - Live gradient reacts faster to slope changes: its smoothing factor went from 0.2 to 0.4, so a change shows ~92% within 5 s instead of ~10 s. The watch's vertical speed is already filtered, so the extra smoothing was mostly adding lag.
