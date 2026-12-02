@@ -1,1 +1,8 @@
+# SuuntoPlus build output (per-display feature packages)
 *.fea
+
+# Packaged app archives
+*.zip
+
+# macOS Finder metadata
+.DS_Store
