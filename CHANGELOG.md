@@ -2,6 +2,10 @@
 
 VeloClimb changes
 
+## 2026-12-28
+
+- Fixed a conflict with the watch's autopause: with Velo Climb active the watch could stop pausing/resuming by itself. The climb screen was reloaded on every pause and continue (to release the down button, see 2026-11-18), which collided with the autopause overlay. It is now reloaded only for a manual pause, a moment after the pause, and never during an autopause.
+
 ## 2026-12-02
 
 - The heart icon and heart rate reading on the climb screen are now hidden when no heart rate is available, instead of always showing a white heart and `--`. They appear once a heart rate comes in (HR belt or wrist HR) and hide again if it stops.

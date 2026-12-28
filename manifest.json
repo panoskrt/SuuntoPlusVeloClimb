@@ -1,6 +1,6 @@
 {
   "name": "Velo Climb",
-  "version": "1.41",
+  "version": "1.42",
   "author": "Panagiotis Kritikakos - panoskrt@gmail.com",
   "description": "Cycling app displaying live climbing metrics, climb-category, live heart rate",
   "type": "feature",
@@ -9,7 +9,8 @@
   "in": [
     { "name": "speed", "source": "Activity/Current/Speed", "type": "subscribe" },
     { "name": "vSpeed", "source": "Fusion/Altitude/VerticalSpeed", "type": "subscribe" },
-    { "name": "ascent", "source": "Fusion/Altitude/Ascent", "type": "subscribe" }
+    { "name": "ascent", "source": "Fusion/Altitude/Ascent", "type": "subscribe" },
+    { "name": "autopause", "source": "Activity/Current/Autopause", "type": "subscribe" }
   ],
   "out": [
     { "name": "gradient", "log": true },

@@ -13,6 +13,10 @@ var GRADIENT_ALPHA = 0.4;
 // evaluate() runs about once per second, per the comment on evaluate() below.
 var VAM_WINDOW_SECONDS = 30;
 
+// Number of consecutive evaluate() runs (about 1 s each) the exercise must be
+// manually paused before the Climb screen is swapped to its paused copy.
+var MANUAL_PAUSE_TICKS = 2;
+
 // Climb category thresholds, in percent gradient. Values fixed to match the comments
 var DESCENT = 0;      // < 0%: descent - blue
 var CLIMB_FLAT = 2;  // < 2%: flat - gray
@@ -33,6 +37,8 @@ var movingAscent;
 var movingSeconds;
 var currentTemplate;
 var isPaused;
+var manualPauseTicks;
+var pausedTemplateShown;
 
 function onLoad(input, output) {
   smoothedGradient = 0;
@@ -45,6 +51,8 @@ function onLoad(input, output) {
   movingSeconds = 0;
   currentTemplate = 't';
   isPaused = 0;
+  manualPauseTicks = 0;
+  pausedTemplateShown = 0;
   output.gradient = 0;
   output.vam = 0;
   output.avgVam = 0;
@@ -58,12 +66,31 @@ function onLoad(input, output) {
 // t.html/t2.html), toggling between the Climb screen and the Profile screen.
 function onEvent(input, output, eventId) {
   currentTemplate = currentTemplate === 't' ? 't2' : 't';
+  // Coming back to the Climb screen during a manual pause must land on t_p
+  // straight away, so the down button is never claimed while paused.
+  pausedTemplateShown = currentTemplate === 't' && isPaused && !input.autopause ? 1 : 0;
   unload('_cm');
 }
 
 // System starts calling this about once per second after the sports app is selected
 // i.e. before the exercise is actually started.
 function evaluate(input, output) {
+  // Swap the Climb screen to/from its paused copy (t_p.html) here instead of
+  // in onExercisePause/onExerciseContinue: reloading the view from those
+  // callbacks collided with the watch's own autopause overlay and broke
+  // autopause. The swap is only for a manual pause, and waits
+  // MANUAL_PAUSE_TICKS evaluations so Activity/Current/Autopause has settled.
+  if (isPaused && !input.autopause) {
+    if (manualPauseTicks < MANUAL_PAUSE_TICKS) manualPauseTicks++;
+  } else {
+    manualPauseTicks = 0;
+  }
+  var wantPausedTemplate = currentTemplate === 't' && manualPauseTicks >= MANUAL_PAUSE_TICKS ? 1 : 0;
+  if (wantPausedTemplate !== pausedTemplateShown) {
+    pausedTemplateShown = wantPausedTemplate;
+    unload('_cm');
+  }
+
   var hasRealTelemetry = typeof input.speed === 'number' && typeof input.vSpeed === 'number' && input.speed > MIN_SPEED;
 
   if (hasRealTelemetry) {
@@ -143,19 +170,19 @@ function onInterval() {}         // Is evaluated on interval
 function onPoolLength() {}       // Is evaluated after each pool length (swimming)
 */
 
-// While the exercise is paused the Climb screen must not claim the down button:
-// the watch uses it to end/save the activity. A template's <userInput> can't be
-// toggled at runtime, so the screen is reloaded with t_p.html - a copy of t.html
-// without the down-button binding - and reloaded with t.html again on continue.
+// While the exercise is manually paused the Climb screen must not claim the
+// down button: the watch uses it to end/save the activity. A template's
+// <userInput> can't be toggled at runtime, so the screen is reloaded with
+// t_p.html - a copy of t.html without the down-button binding - and with
+// t.html again on continue. These callbacks only record the state; the reload
+// itself happens in evaluate() and never during an autopause.
 // TODO: Need to skip ascent calculation. Need to skip altitude graph
 function onExercisePause(input, output) {
   isPaused = 1;
-  if (currentTemplate === 't') unload('_cm');
 }
 
 function onExerciseContinue(input, output) {
   isPaused = 0;
-  if (currentTemplate === 't') unload('_cm');
 }
 
 // Is evaluated when a user enters the SuuntoPlus sports app screen the first
@@ -163,7 +190,7 @@ function onExerciseContinue(input, output) {
 // the screen by returning the wanted HTML template.
 function getUserInterface() {
   return {
-    template: currentTemplate === 't' && isPaused ? 't_p' : currentTemplate
+    template: currentTemplate === 't' && pausedTemplateShown ? 't_p' : currentTemplate
   };
 }
 
